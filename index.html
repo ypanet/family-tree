@@ -34,9 +34,9 @@ button{cursor:pointer}
 <style>
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;border-bottom:3px double var(--ink);padding-bottom:.7rem}
 .top .eyebrow{margin:0;color:var(--muted);font-weight:600;letter-spacing:.02em}
-.top h1{margin:0;font-family:var(--display);font-size:2rem;line-height:1.1;text-wrap:balance}
+.top h1{margin:0;font-family:var(--display);font-size:1.6rem;line-height:1.1;text-wrap:balance}
 .tools{display:flex;align-items:center;gap:.7rem}
-.save{font-size:.9rem;color:var(--muted)}
+.save{font-size:.9rem;color:var(--muted);padding:.15rem .65rem;border:1px solid var(--line);border-radius:99px;background:var(--card)}
 .save.ok{color:var(--done);font-weight:600}
 .size{display:flex;gap:.3rem}
 .asking .top{align-items:center;padding-bottom:.4rem}
@@ -66,6 +66,9 @@ button{cursor:pointer}
 .total p{margin:0;font-weight:600}
 .bar{height:.6rem;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.btn.big{min-height:4rem;font-size:1.25rem}
+.banner{padding:.7rem 1rem;border:2px solid var(--done);border-radius:6px;background:var(--card);font-weight:600}
+.banner p{margin:0}
 #chapters{display:flex;flex-direction:column;gap:.55rem}
 .group{margin:.9rem 0 0;font-family:var(--display);font-size:1.35rem;font-weight:700}
 .chap{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;align-items:center;width:100%;text-align:start;padding:.85rem 1rem;background:var(--card);border:1.5px solid var(--line);border-radius:6px;min-height:4.2rem}
@@ -79,12 +82,14 @@ button{cursor:pointer}
 .chap .sub{grid-column:1/-1;color:var(--muted);font-size:.95rem}
 </style>
 <section id="home">
-  <p class="lead">בוחרים פרק ועונים על מה שזוכרים. גם ״לא יודעים״ היא תשובה טובה. הכול נשמר לבד, ואפשר לעצור ולהמשיך מתי שרוצים.</p>
+  <div id="banner" class="banner" role="status" hidden><p id="bannerText"></p></div>
+  <p id="homeLead" class="lead">בוחרים פרק ועונים על מה שזוכרים. גם ״לא יודעים״ היא תשובה טובה. הכול נשמר לבד, ואפשר לעצור ולהמשיך מתי שרוצים.</p>
   <div class="total">
     <div class="bar"><i id="totalBar"></i></div>
     <p id="totalText">נענו 0 מתוך 101 שאלות</p>
     <p id="saveNote" class="hint">התשובות נשמרות במכשיר הזה. בסוף אפשר להעתיק את כולן מהסיכום ולשלוח.</p>
   </div>
+  <button id="resume" class="btn big" type="button">להתחיל בשאלות החשובות</button>
   <div id="chapters"></div>
   <button id="toSummary" class="btn ghost" type="button">סיכום התשובות והעתקה</button>
 </section>
@@ -96,10 +101,16 @@ button{cursor:pointer}
 .where{margin:0;color:var(--muted);font-weight:600}
 .intro{margin:0;color:var(--muted);max-width:34em}
 .pips{display:flex;flex-wrap:wrap;gap:.3rem}
-.pips i{width:.85rem;height:.85rem;border:1.5px solid var(--muted);border-radius:2px}
-.pips i.done{background:var(--done);border-color:var(--done)}
-.pips i.unknown{background:repeating-linear-gradient(135deg,var(--muted) 0 2px,transparent 2px 4px)}
-.pips i.now{outline:2.5px solid var(--accent);outline-offset:1.5px}
+.pips button{min-width:2.1rem;height:2.1rem;padding:0 .3rem;border:1.5px solid var(--line);border-radius:4px;background:var(--card);color:var(--muted);font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums}
+.pips button.done{background:var(--done);border-color:var(--done);color:var(--card)}
+.pips button.unknown{background:repeating-linear-gradient(135deg,var(--line) 0 3px,var(--card) 3px 6px);color:var(--ink)}
+.pips button.now{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent)}
+@keyframes swap{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+.qcard.swap{animation:swap .18s ease-out}
+.qcard .hint{padding:.35rem .7rem;border-inline-start:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);border-radius:2px;color:var(--ink)}
+.lblrow{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.tick{color:var(--done);font-weight:700;font-size:.9rem;opacity:0;transition:opacity .25s}
+.tick.on{opacity:1}
 .qcard{position:relative;display:flex;flex-direction:column;gap:.8rem;margin-top:1.1rem;padding:1.6rem 1.1rem 1.1rem;background:var(--card);border:2px solid var(--ink);border-radius:6px}
 .tab{position:absolute;top:-1.15rem;inset-inline-start:1rem;margin:0;padding:.1rem .8rem;background:var(--ink);color:var(--card);border-radius:6px 6px 0 0;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
 .qcard h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.45rem,5.4vw,1.95rem);line-height:1.3;text-wrap:balance}
@@ -110,7 +121,7 @@ button{cursor:pointer}
 .choices,.flags{display:flex;flex-wrap:wrap;gap:.5rem}
 .choices button,.flags button{min-height:3rem;padding:.4rem 1rem;border:1.5px solid var(--ink);border-radius:99px;background:transparent;font-weight:600}
 .choices button[aria-pressed="true"],.flags button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:.6rem}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:.6rem;position:sticky;bottom:0;z-index:2;padding:.6rem 0;background:var(--paper)}
 </style>
 <section id="ask" hidden>
   <div class="askbar">
@@ -118,8 +129,8 @@ button{cursor:pointer}
     <p id="where" class="where"></p>
   </div>
   <p id="chIntro" class="intro"></p>
-  <div id="pips" class="pips" aria-hidden="true"></div>
-  <article class="qcard">
+  <nav id="pips" class="pips" aria-label="מעבר בין השאלות בפרק"></nav>
+  <article class="qcard" id="qcard">
     <p id="qnum" class="tab"></p>
     <h2 id="qtext"></h2>
     <p id="qhint" class="hint"></p>
@@ -128,7 +139,7 @@ button{cursor:pointer}
       <button type="button" id="docLook" data-s="look" aria-pressed="false">צריך לחפש</button>
       <button type="button" id="docNone" data-s="none" aria-pressed="false">אין</button>
     </div>
-    <label for="answer" id="answerLabel">התשובה</label>
+    <div class="lblrow"><label for="answer" id="answerLabel">התשובה</label><span id="savedTick" class="tick" aria-hidden="true">נשמר ✓</span></div>
     <textarea id="answer" rows="5" placeholder="אפשר לכתוב, או להכתיב בקול דרך המיקרופון שבמקלדת"></textarea>
     <div id="flags" class="flags">
       <button type="button" id="flagUnknown" aria-pressed="false">לא יודעים</button>
@@ -301,16 +312,16 @@ ALL.forEach(function(c){CHMAP[c.id]=c;});
 
 /* ---------- state ---------- */
 var KEY='roots-qa-v1';
-var state={answers:{},view:'home',ch:null,i:0,scale:0};
+var state={answers:{},view:'home',ch:null,i:0,scale:0,last:null,justDone:null};
 var localFail=false,db=null,definitive=false,cloud='local',remoteT={},synced={},queued={},chain=Promise.resolve(),writing=0;
 function $(id){return document.getElementById(id);}
 function get(id){return state.answers[id]||{a:'',s:'',u:false,t:0};}
 function isDone(id){var a=get(id);return !!(a.a&&a.a.trim())||!!a.s;}
 function countDone(c){var n=0;c.qs.forEach(function(q){if(isDone(q.id))n++;});return n;}
 
-function loadLocal(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.answers&&typeof o.answers==='object')state.answers=o.answers;if(typeof o.scale==='number')state.scale=o.scale;}}catch(e){localFail=true;}}
+function loadLocal(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.answers&&typeof o.answers==='object')state.answers=o.answers;if(typeof o.scale==='number')state.scale=o.scale;if(typeof o.last==='string')state.last=o.last;}}catch(e){localFail=true;}}
 var lsTimer=null;
-function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({answers:state.answers,scale:state.scale}));localFail=false;}catch(e){localFail=true;}paintStatus();}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({answers:state.answers,scale:state.scale,last:state.last}));localFail=false;}catch(e){localFail=true;}paintStatus();}
 function saveLocal(){clearTimeout(lsTimer);lsTimer=setTimeout(writeLocal,250);}
 
 /* ---------- shared store (works only for a signed-in person who may write) ---------- */
@@ -397,6 +408,12 @@ function paintHome(){
   var done=0;CH.forEach(function(c){done+=countDone(c);});
   $('totalText').textContent='נענו '+done+' מתוך '+TOTAL+' שאלות';
   $('totalBar').style.width=(TOTAL?Math.round(done/TOTAL*100):0)+'%';
+  var tgt=nextTarget(),rb=$('resume');
+  rb.hidden=!tgt;if(tgt){rb.dataset.ch=tgt.id;rb.textContent=done===0?'להתחיל בשאלות החשובות':'להמשיך: '+tgt.title;}
+  $('homeLead').hidden=done>0;
+  var jd=state.justDone&&CHMAP[state.justDone];
+  $('banner').hidden=!jd;
+  if(jd){var jn=countDone(jd),jm=jd.qs.length;$('bannerText').textContent=(jn===jm?'סיימתם את הפרק ״':'עברתם על הפרק ״')+jd.title+'״. נענו '+jn+' מתוך '+jm+'.';}
   ALL.forEach(function(c){
     var b=$('chap-'+c.id),n=countDone(c),m=c.qs.length;
     b.querySelector('.count').textContent=(n===m?'הושלם, ':'')+n+' מתוך '+m;
@@ -404,17 +421,26 @@ function paintHome(){
     b.classList.toggle('full',n===m);
   });
 }
+function nextTarget(){
+  var order=[];if(state.last&&CHMAP[state.last])order.push(CHMAP[state.last]);
+  ALL.forEach(function(c){order.push(c);});
+  for(var k=0;k<order.length;k++){if(countDone(order[k])<order[k].qs.length)return order[k];}
+  return null;
+}
+function grow(){var t=$('answer');t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px';}
+function paintNext(){var c=CHMAP[state.ch],q=currentQ();if(!c||!q)return;$('next').textContent=state.i===c.qs.length-1?'סיום הפרק':(isDone(q.id)?'הבאה':'דילוג');}
 function currentQ(){var c=CHMAP[state.ch];return c?c.qs[state.i]:null;}
 function setPressed(el,on){el.setAttribute('aria-pressed',on?'true':'false');}
 function paintFlags(){
   var q=currentQ();if(!q)return;var a=get(q.id);
   setPressed($('flagUnknown'),a.s==='unknown');setPressed($('flagUnsure'),!!a.u);
   ['docHave','docLook','docNone'].forEach(function(id){var b=$(id);setPressed(b,a.s===b.dataset.s);});
+  paintNext();
 }
 function paintPips(){
   var c=CHMAP[state.ch],box=$('pips');if(!c)return;
-  if(box.childElementCount!==c.qs.length){box.textContent='';c.qs.forEach(function(){box.appendChild(document.createElement('i'));});}
-  c.qs.forEach(function(q,k){var a=get(q.id),cls='';if(a.s==='unknown'&&!(a.a&&a.a.trim()))cls='unknown';else if(isDone(q.id))cls='done';if(k===state.i)cls+=' now';box.children[k].className=cls.trim();});
+  if(box.childElementCount!==c.qs.length){box.textContent='';c.qs.forEach(function(q,k){var p=document.createElement('button');p.type='button';p.dataset.k=k;p.textContent=k+1;p.setAttribute('aria-label','שאלה '+(k+1));box.appendChild(p);});}
+  c.qs.forEach(function(q,k){var a=get(q.id),cls='';if(a.s==='unknown'&&!(a.a&&a.a.trim()))cls='unknown';else if(isDone(q.id))cls='done';if(k===state.i)cls+=' now';var p=box.children[k];p.className=cls.trim();if(k===state.i)p.setAttribute('aria-current','true');else p.removeAttribute('aria-current');});
 }
 function paintQuestion(keepText){
   var c=CHMAP[state.ch],q=currentQ();if(!c||!q)return;
@@ -426,9 +452,8 @@ function paintQuestion(keepText){
   $('qhint').textContent=q.h||'';$('qhint').hidden=!q.h;
   $('docChoices').hidden=!isDoc;$('flags').hidden=isDoc;
   $('answerLabel').textContent=isDoc?'איפה זה שמור, או הערה':'התשובה';
-  if(!keepText)$('answer').value=get(q.id).a||'';
+  if(!keepText){$('answer').value=get(q.id).a||'';grow();var card=$('qcard');card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap');}
   $('prev').disabled=state.i===0;$('prev').style.visibility=state.i===0?'hidden':'visible';
-  $('next').textContent=state.i===n-1?'סיום הפרק':'הבאה';
   paintFlags();paintPips();
 }
 function show(view){
@@ -441,7 +466,7 @@ function show(view){
 }
 function openChapter(id,idx){
   var c=CHMAP[id];if(!c)return show('home');
-  state.ch=id;
+  state.ch=id;state.justDone=null;if(id!=='top'||!state.last)state.last=id;saveLocal();
   if(typeof idx==='number'&&idx>=0&&idx<c.qs.length)state.i=idx;
   else{state.i=0;for(var k=0;k<c.qs.length;k++){if(!isDone(c.qs[k].id)){state.i=k;break;}}}
   $('pips').textContent='';
@@ -454,10 +479,11 @@ function refresh(){
 }
 
 /* ---------- editing ---------- */
-var pushTimer=null;
+var pushTimer=null,tickTimer=null;
+function showTick(){var t=$('savedTick');clearTimeout(tickTimer);tickTimer=setTimeout(function(){if(localFail&&cloud!=='ok')return;t.classList.add('on');tickTimer=setTimeout(function(){t.classList.remove('on');},1600);},350);}
 function touch(id,patch,now){
   var a=Object.assign({},get(id),patch);a.t=Date.now();state.answers[id]=a;
-  saveLocal();
+  saveLocal();showTick();
   clearTimeout(pushTimer);
   if(now)push(id);else pushTimer=setTimeout(function(){push(id);},1000);
 }
@@ -499,6 +525,7 @@ function paintSummary(){
       var ed=document.createElement('button');ed.type='button';ed.className='link';ed.textContent='עריכה';ed.dataset.ch=c.id;ed.dataset.i=k;row.appendChild(ed);
       sec.appendChild(row);
     });
+    var left=c.qs.length-n;if(left>0){var more=document.createElement('button');more.type='button';more.className='link';more.dataset.ch=c.id;more.textContent='להשלים '+left+' שאלות פתוחות בפרק הזה';sec.appendChild(more);}
     list.appendChild(sec);
   });
   $('sumLead').textContent=done?('נענו '+done+' מתוך '+TOTAL+' שאלות. הכפתור מעתיק את כולן כטקסט, להדבקה בוואטסאפ או במייל.'):'עדיין אין תשובות. אחרי שעונים על שאלות, הן יופיעו כאן.';
@@ -511,19 +538,21 @@ function wire(){
   $('chapters').addEventListener('click',function(e){var b=e.target.closest('button[data-ch]');if(b)openChapter(b.dataset.ch);});
   $('sumList').addEventListener('click',function(e){var b=e.target.closest('button[data-ch]');if(b)openChapter(b.dataset.ch,+b.dataset.i);});
   $('toSummary').addEventListener('click',function(){show('summary');});
+  $('resume').addEventListener('click',function(){openChapter($('resume').dataset.ch||'top');});
+  $('pips').addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;flush();state.i=+b.dataset.k;paintQuestion();window.scrollTo(0,0);});
   $('backHome').addEventListener('click',function(){flush();show('home');});
   $('backHome2').addEventListener('click',function(){show('home');});
   $('answer').addEventListener('input',function(){
     var q=currentQ();if(!q)return;var v=$('answer').value,patch={a:v};
     if(v.trim()&&get(q.id).s==='unknown')patch.s='';
-    touch(q.id,patch,false);paintFlags();paintPips();
+    touch(q.id,patch,false);paintFlags();paintPips();grow();
   });
   $('answer').addEventListener('blur',function(){var q=currentQ();if(q&&state.answers[q.id]){clearTimeout(pushTimer);push(q.id);}});
   $('flagUnknown').addEventListener('click',function(){var q=currentQ();if(!q)return;var on=get(q.id).s!=='unknown';touch(q.id,{s:on?'unknown':'',u:on?false:get(q.id).u},true);paintFlags();paintPips();});
   $('flagUnsure').addEventListener('click',function(){var q=currentQ();if(!q)return;touch(q.id,{u:!get(q.id).u},true);paintFlags();});
   $('docChoices').addEventListener('click',function(e){var b=e.target.closest('button[data-s]'),q=currentQ();if(!b||!q)return;touch(q.id,{s:get(q.id).s===b.dataset.s?'':b.dataset.s},true);paintFlags();paintPips();});
   $('prev').addEventListener('click',function(){if(state.i>0){flush();state.i--;paintQuestion();window.scrollTo(0,0);}});
-  $('next').addEventListener('click',function(){var c=CHMAP[state.ch];flush();if(state.i<c.qs.length-1){state.i++;paintQuestion();window.scrollTo(0,0);}else show('home');});
+  $('next').addEventListener('click',function(){var c=CHMAP[state.ch];flush();if(state.i<c.qs.length-1){state.i++;paintQuestion();window.scrollTo(0,0);}else{state.justDone=state.ch;show('home');}});
   $('smaller').addEventListener('click',function(){state.scale=Math.max(-1,state.scale-1);applyScale();saveLocal();});
   $('bigger').addEventListener('click',function(){state.scale=Math.min(4,state.scale+1);applyScale();saveLocal();});
   $('copyAll').addEventListener('click',function(){
