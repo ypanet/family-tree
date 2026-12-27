@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>שאלון שורשי המשפחה</title>
+<meta name="claude:search" content="שאלון בעברית לראיון משפחתי על שורשי המשפחה. בוחרים פרק, עונים על שאלה אחת בכל מסך, מסמנים מה לא ידוע או לא בטוח, ובסוף מעתיקים סיכום של כל התשובות. אותיות גדולות, כיוון מימין לשמאל, שמירה אוטומטית. Family history interview questionnaire, genealogy question cards.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=David+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* Layout: one index card per question in a single 640px column; big type for older eyes; ink + saffron marker */
+  --paper:#E8EEF0;--card:#FCFDFC;--ink:#12313B;--muted:#4A6570;--line:#BFCDD3;--accent:#D99A00;--accent-ink:#3D2B00;--done:#1E7A55;
+  --display:"David Libre","Frank Ruhl Libre","Times New Roman",serif;--body:"Assistant","Arial Hebrew",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0E1D23;--card:#16292F;--ink:#E7EFF1;--muted:#A3B9C1;--line:#2E4750;--accent:#F0B429;--accent-ink:#1E1500;--done:#5CC99B}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0E1D23;--card:#16292F;--ink:#E7EFF1;--muted:#A3B9C1;--line:#2E4750;--accent:#F0B429;--accent-ink:#1E1500;--done:#5CC99B}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.5}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:1.1rem}
+.btn{min-height:3.3rem;padding:.6rem 1.2rem;border:2px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--card);font-weight:700;font-size:1.1rem}
+.btn.ghost{background:transparent;color:var(--ink)}
+.lead{margin:0;font-size:1.1rem;max-width:34em}
+.hint{margin:0;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;border-bottom:3px double var(--ink);padding-bottom:.7rem}
+.top .eyebrow{margin:0;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.top h1{margin:0;font-family:var(--display);font-size:2rem;line-height:1.1;text-wrap:balance}
+.tools{display:flex;align-items:center;gap:.7rem}
+.save{font-size:.9rem;color:var(--muted)}
+.save.ok{color:var(--done);font-weight:600}
+.size{display:flex;gap:.3rem}
+.asking .top{align-items:center;padding-bottom:.4rem}
+.asking .top .eyebrow{display:none}
+.asking .top h1{font-size:1.25rem}
+.size button{min-width:2.9rem;min-height:2.9rem;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-weight:700}
+</style>
+<header class="top">
+  <div>
+    <p class="eyebrow">שורשי המשפחה</p>
+    <h1>שאלות ותשובות</h1>
+  </div>
+  <div class="tools">
+    <span id="saveState" class="save" role="status">נשמר במכשיר הזה</span>
+    <div class="size" role="group" aria-label="גודל האותיות">
+      <button id="smaller" type="button" aria-label="הקטנת האותיות">א−</button>
+      <button id="bigger" type="button" aria-label="הגדלת האותיות">א+</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<style>
+#home{display:flex;flex-direction:column;gap:1.1rem}
+.total{display:flex;flex-direction:column;gap:.35rem}
+.total p{margin:0;font-weight:600}
+.bar{height:.6rem;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+#chapters{display:flex;flex-direction:column;gap:.55rem}
+.group{margin:.9rem 0 0;font-family:var(--display);font-size:1.35rem;font-weight:700}
+.chap{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;align-items:center;width:100%;text-align:start;padding:.85rem 1rem;background:var(--card);border:1.5px solid var(--line);border-radius:6px;min-height:4.2rem}
+.chap:hover{border-color:var(--ink)}
+.chap b{font-size:1.15rem}
+.chap .count{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chap .bar{grid-column:1/-1;height:.35rem}
+.chap.full .count{color:var(--done);font-weight:700}
+.chap.full .bar i{background:var(--done)}
+.chap.first{border:2px solid var(--ink);border-inline-start:.6rem solid var(--accent)}
+.chap .sub{grid-column:1/-1;color:var(--muted);font-size:.95rem}
+</style>
+<section id="home">
+  <p class="lead">בוחרים פרק ועונים על מה שזוכרים. גם ״לא יודעים״ היא תשובה טובה. הכול נשמר לבד, ואפשר לעצור ולהמשיך מתי שרוצים.</p>
+  <div class="total">
+    <div class="bar"><i id="totalBar"></i></div>
+    <p id="totalText">נענו 0 מתוך 101 שאלות</p>
+    <p id="saveNote" class="hint">התשובות נשמרות במכשיר הזה. בסוף אפשר להעתיק את כולן מהסיכום ולשלוח.</p>
+  </div>
+  <div id="chapters"></div>
+  <button id="toSummary" class="btn ghost" type="button">סיכום התשובות והעתקה</button>
+</section>
+
+<style>
+#ask{display:flex;flex-direction:column;gap:.9rem}
+.askbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.link{min-height:2.9rem;padding:.3rem .2rem;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.where{margin:0;color:var(--muted);font-weight:600}
+.intro{margin:0;color:var(--muted);max-width:34em}
+.pips{display:flex;flex-wrap:wrap;gap:.3rem}
+.pips i{width:.85rem;height:.85rem;border:1.5px solid var(--muted);border-radius:2px}
+.pips i.done{background:var(--done);border-color:var(--done)}
+.pips i.unknown{background:repeating-linear-gradient(135deg,var(--muted) 0 2px,transparent 2px 4px)}
+.pips i.now{outline:2.5px solid var(--accent);outline-offset:1.5px}
+.qcard{position:relative;display:flex;flex-direction:column;gap:.8rem;margin-top:1.1rem;padding:1.6rem 1.1rem 1.1rem;background:var(--card);border:2px solid var(--ink);border-radius:6px}
+.tab{position:absolute;top:-1.15rem;inset-inline-start:1rem;margin:0;padding:.1rem .8rem;background:var(--ink);color:var(--card);border-radius:6px 6px 0 0;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+.qcard h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.45rem,5.4vw,1.95rem);line-height:1.3;text-wrap:balance}
+.qcard label{font-weight:700}
+#answer{width:100%;min-height:9rem;padding:.2rem .7rem;border:1.5px solid var(--line);border-radius:4px;background-color:var(--card);font-size:1.2rem;line-height:2rem;resize:vertical;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(2rem - 1px),var(--line) calc(2rem - 1px),var(--line) 2rem);background-attachment:local}
+#answer::placeholder{color:var(--muted);opacity:.85}
+.choices,.flags{display:flex;flex-wrap:wrap;gap:.5rem}
+.choices button,.flags button{min-height:3rem;padding:.4rem 1rem;border:1.5px solid var(--ink);border-radius:99px;background:transparent;font-weight:600}
+.choices button[aria-pressed="true"],.flags button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:.6rem}
+</style>
+<section id="ask" hidden>
+  <div class="askbar">
+    <button id="backHome" class="link" type="button">→ לכל הפרקים</button>
+    <p id="where" class="where"></p>
+  </div>
+  <p id="chIntro" class="intro"></p>
+  <div id="pips" class="pips" aria-hidden="true"></div>
+  <article class="qcard">
+    <p id="qnum" class="tab"></p>
+    <h2 id="qtext"></h2>
+    <p id="qhint" class="hint"></p>
+    <div id="docChoices" class="choices" role="group" aria-label="האם זה נמצא בבית" hidden>
+      <button type="button" id="docHave" data-s="have" aria-pressed="false">יש בבית</button>
+      <button type="button" id="docLook" data-s="look" aria-pressed="false">צריך לחפש</button>
+      <button type="button" id="docNone" data-s="none" aria-pressed="false">אין</button>
+    </div>
+    <label for="answer" id="answerLabel">התשובה</label>
+    <textarea id="answer" rows="5" placeholder="אפשר לכתוב, או להכתיב בקול דרך המיקרופון שבמקלדת"></textarea>
+    <div id="flags" class="flags">
+      <button type="button" id="flagUnknown" aria-pressed="false">לא יודעים</button>
+      <button type="button" id="flagUnsure" aria-pressed="false">לא בטוחים</button>
+    </div>
+  </article>
+  <div class="nav">
+    <button id="prev" class="btn ghost" type="button">הקודמת</button>
+    <button id="next" class="btn" type="button">הבאה</button>
+  </div>
+</section>
+
+<style>
+#summary{display:flex;flex-direction:column;gap:.9rem}
+#summary h2{margin:0;font-family:var(--display);font-size:1.7rem}
+#exportText{width:100%;padding:.6rem;border:1.5px solid var(--line);border-radius:4px;background:var(--card);font-size:1rem}
+#sumList{display:flex;flex-direction:column;gap:1.2rem}
+#sumList h3{margin:0 0 .4rem;font-family:var(--display);font-size:1.3rem;border-bottom:1.5px solid var(--line);padding-bottom:.2rem}
+.qa{display:flex;flex-direction:column;gap:.1rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.qa .q{font-weight:700}
+.qa .a{white-space:pre-wrap;overflow-wrap:anywhere}
+.qa .tag{color:var(--muted);font-size:.9rem}
+.qa button{align-self:flex-start}
+</style>
+<section id="summary" hidden>
+  <div class="askbar"><button id="backHome2" class="link" type="button">→ לכל הפרקים</button></div>
+  <h2>סיכום התשובות</h2>
+  <p id="sumLead" class="lead"></p>
+  <button id="copyAll" class="btn" type="button">העתקת כל התשובות</button>
+  <p id="copyMsg" class="hint" role="status"></p>
+  <textarea id="exportText" rows="8" readonly hidden aria-label="כל התשובות כטקסט"></textarea>
+  <div id="sumList"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- questions ---------- */
+var GROUPS={dad:'לאבא',mom:'לאמא',both:'לשניהם'};
+var CH=[
+{id:'pesia',group:'dad',title:'פסיה ומשפחתה בווילנה',intro:'פסיה נולדה בווילנה ב־1914 ועלתה לארץ בגיל 17. ההורים שלה עדיין חסרים בעץ.',qs:[
+ {id:'p01',top:1,t:'מה שמות ההורים של פסיה? ומה שם הנעורים של אמא שלה?'},
+ {id:'p02',t:'מה עלה בגורל ההורים של פסיה? אם נספו בשואה: איפה ומתי, ככל שידוע?'},
+ {id:'p03',t:'במה עסק אבא של פסיה? האם היה מוהל, שוחט או בעל תפקיד דתי אחר?'},
+ {id:'p04',t:'האם מוכר השם יצחק בוקטמן בן יעקב אברהם?',h:'הוא היה מוהל בווילנה ופרסם ב־1916 ספר בשם ״ברית יצחק״. ייתכן שהוא סבא, דוד או קרוב אחר של פסיה.'},
+ {id:'p05',t:'באיזה רחוב או באיזו שכונה בווילנה גרה המשפחה?'},
+ {id:'p06',t:'איפה למדה פסיה, ובאיזו שפה דיברו בבית?'},
+ {id:'p07',t:'מה סיפרה פסיה על הסבים והסבתות שלה? שמות, ומאיזו עיר או עיירה באו?'},
+ {id:'p08',t:'איך כתבה פסיה את שם הנעורים שלה, בעברית ובאותיות לטיניות?'},
+ {id:'p09',top:1,t:'איזה שם משפחה היה בשימוש בווילנה: בוקטמן, בוקיאטמה או שם אחר?',h:'בערך על יחזקאל כתוב ״בוקטמן״, ובצרפת המשפחה נקראת Bukiatme. האם השם שונה בדרך?'},
+ {id:'p10',t:'כמה אחים ואחיות היו לפסיה, ומה סדר הלידה?'},
+ {id:'p11',top:1,t:'מה שם האח השני של פסיה, פרט ליצחק? מה עלה בגורלו, והאם יש לו צאצאים?'},
+ {id:'p12',t:'האם היו קרובים נוספים שעלו לארץ או היגרו לארץ אחרת?'},
+ {id:'p13',t:'באיזו שנה בדיוק עלתה פסיה? לבד, עם קבוצה או עם קרובים?'},
+ {id:'p14',t:'במסגרת מה עלתה פסיה?',h:'למשל תנועת נוער, הכשרה, לימודים, או אישור עלייה שסידר קרוב.'},
+ {id:'p15',t:'לאן הגיעה פסיה תחילה בארץ, ואיך הגיעה להרצליה?'},
+ {id:'p16',t:'האם שמרה על קשר מכתבים עם המשפחה בווילנה, ועד מתי?'},
+ {id:'p17',t:'מה תאריך הלידה המלא של פסיה?'},
+ {id:'p18',t:'מתי ואיפה נישאו פסיה ויחזקאל? האם הכתובה או תעודת הנישואין שמורות?',h:'בכתובה רשום שם אבי הכלה.'},
+ {id:'p19',t:'האם פסיה מילאה דפי עד ביד ושם על ההורים שלה או על קרובים אחרים? יש העתקים?'},
+ {id:'p20',t:'נשארו מסמכים של פסיה: דרכון פולני, תעודת עלייה, תעודת התאזרחות או תעודת זהות ישנה?',h:'בתעודת זהות רשומים שמות ההורים.'},
+ {id:'p21',t:'מה כתוב על המצבה של פסיה? האם מופיע ״בת״ ושם האב?'},
+ {id:'p22',t:'יש תמונות מווילנה? מה כתוב על הגב שלהן?'}
+]},
+{id:'france',group:'dad',title:'יצחק והמשפחה בצרפת',intro:'יצחק, אח של פסיה, היגר לצרפת. המשפחה שם נקראת Bukiatme, ואולי יודעת את שמות ההורים של יצחק ושל פסיה.',qs:[
+ {id:'f01',top:1,t:'מתי עבר יצחק לצרפת: לפני מלחמת העולם השנייה או אחריה?',h:'ברישום צרפתי מופיע Georges Claude Bukiatme, שנולד בפריז ב־1938.'},
+ {id:'f02',t:'איפה היה יצחק בשנות המלחמה, ואיך שרד?'},
+ {id:'f03',t:'מה שם אשתו של יצחק, ומאיפה היא?'},
+ {id:'f04',t:'מתי ואיפה נפטר יצחק, ואיפה הוא קבור?'},
+ {id:'f05',t:'מה סיפר יצחק על ההורים ועל הבית בווילנה?'},
+ {id:'f06',t:'האם ג׳ורג׳ וקלוד הם שני בנים, או אדם אחד ששמו ג׳ורג׳ קלוד?',h:'אם שניים: מי הבכור, ומה ידוע על קלוד?'},
+ {id:'f07',t:'האם השמות ליזה וגרגורי, הילדים של ג׳ורג׳, נכונים? מי עוד במשפחה שם?'},
+ {id:'f08',t:'איך כותבים בצרפת את שם המשפחה: Bukiatme או Bukiatmé?'},
+ {id:'f09',t:'מתי היה הקשר האחרון עם המשפחה בצרפת, ועם מי?'},
+ {id:'f10',top:1,t:'למי מהמשפחה בצרפת אפשר לפנות היום? באיזו דרך ובאיזו שפה?'},
+ {id:'f11',t:'היו ביקורים הדדיים? נשארו תמונות, מכתבים או הזמנות לאירועים?'},
+ {id:'f12',t:'האם יש אצלם מסמכים של יצחק: תעודת נישואין, תעודת התאזרחות או פנקס משפחה?'}
+]},
+{id:'panet',group:'dad',title:'יחזקאל, הוריו ושושלת פנט',intro:'לפי עצי משפחה באינטרנט, יחזקאל הוא בנם של חיים בצלאל ובינה דבורה, והשושלת מגיעה עד הרב יחזקאל פנט, ״מראה יחזקאל״. חסר אישור מהבית.',qs:[
+ {id:'n01',t:'האם אלה השמות הנכונים של הורי יחזקאל: חיים בצלאל פנט, ובינה דבורה לבית דיאמנשטיין?'},
+ {id:'n02',t:'באיזו שנה נולד חיים בצלאל, 1876 או 1880? ובאיזה יישוב בטרנסילבניה?'},
+ {id:'n03',top:1,t:'מי היו ההורים של חיים בצלאל? האם אביו נקרא שלמה אריה, ואמו פייגה לבית צדיק?'},
+ {id:'n04',t:'מתי נפטרו חיים בצלאל ובינה דבורה, ואיפה הם קבורים? מה כתוב על המצבות?'},
+ {id:'n05',t:'מה ידוע על משפחת דיאמנשטיין? מאיפה באה, ומי היו ההורים של בינה דבורה?'},
+ {id:'n06',t:'במה עסק חיים בצלאל לפני העלייה, ואיפה בדיוק גרה המשפחה?'},
+ {id:'n07',t:'מה סופר בבית על ההפלגה מקונסטנצה ב־1922 ועל השנים הראשונות בארץ?'},
+ {id:'n08',t:'נשארו דרכונים, תעודות עלייה, מכתבים או תמונות מאותן שנים?'},
+ {id:'n09',top:1,t:'יש בבית את הספר של דוד קורן מ־1983 על העלייה של חיים בצלאל ומשפחתו? מי היה דוד קורן למשפחה?'},
+ {id:'n10',t:'האם רשימת האחים והאחיות של יחזקאל נכונה, ומה סדר הלידה?',h:'ידועים שישה שמות: רחל שפורן, יחזקאל, חנה קורן, מרדכי, אסתר מלכה כהן ומרים כ״ץ. האם היה ילד נוסף?'},
+ {id:'n11',t:'עם מי מהצאצאים שלהם יש קשר היום?'},
+ {id:'n12',t:'מי מהם מחזיק את הארכיון המשפחתי, או בנה עץ משפחה?'},
+ {id:'n13',t:'מה סופר בבית על הקשר ל״מראה יחזקאל״? דרך איזה בן שלו עוברת השושלת?'},
+ {id:'n14',top:1,t:'קיים אילן יוחסין כתוב, מגילת יוחסין או רשימה שעברה במשפחה?'},
+ {id:'n15',t:'על שם מי נקרא יחזקאל? ועל שם מי נקראו עמוס, מיכל ויאיר ז״ל?'},
+ {id:'n16',t:'באיזה יישוב נולד יחזקאל?',h:'ידוע רק ״טרנסילבניה״, 5 במרץ 1909.'},
+ {id:'n17',t:'נשארו תעודות של יחזקאל: תעודת זהות, פנקס שירות או מסמכים מה״הגנה״?'},
+ {id:'n18',t:'יש עותק של הספר ״יאיר״, שיחזקאל ופסיה הוציאו לזכר יאיר ז״ל?'}
+]},
+{id:'aharon',group:'mom',title:'אהרון קטן ואיספהן',intro:'על אהרון ידוע רק שעלה מאיספהן. השם אהרון קטן נפוץ, ולכן צריך את שם אביו ואת שנת העלייה.',qs:[
+ {id:'a01',top:1,t:'מה השם המלא של אהרון, ומה שמות אביו ואמו?'},
+ {id:'a02',t:'מתי נולד אהרון, ומתי נפטר? איפה הוא קבור, ומה כתוב על המצבה?'},
+ {id:'a03',top:1,t:'האם ״קטן״ היה שם המשפחה גם באיראן, או שהוא תורגם או שונה בארץ?',h:'אם השם שונה: מה היה המקור? דוגמה אפשרית בלבד: ״כוצ׳כ״, שפירושו ״קטן״ בפרסית.'},
+ {id:'a04',t:'איך נכתב השם של אהרון במסמכים, באותיות לטיניות או בפרסית?'},
+ {id:'a05',t:'האם אהרון נולד באיספהן עצמה? באיזו שכונה גרה המשפחה?'},
+ {id:'a06',t:'במה עסקו אביו ובני המשפחה?'},
+ {id:'a07',t:'מה שמות האחים והאחיות של אהרון, ומה ידוע על הסבים שלו?'},
+ {id:'a08',t:'מי מהמשפחה נשאר באיראן, ומי עלה לארץ או היגר לארץ אחרת?'},
+ {id:'a09',top:1,t:'באיזו שנה עלה אהרון, ובן כמה היה?'},
+ {id:'a10',t:'עם מי עלה אהרון, ובאיזו דרך הגיע?'},
+ {id:'a11',t:'לאן הגיע תחילה בארץ, ואיפה גר אחר כך?'},
+ {id:'a12',t:'במה עבד אהרון בארץ?'},
+ {id:'a13',t:'מתי ואיפה נישאו אהרון ורחל, ואיך הכירו?'},
+ {id:'a14',t:'נשארו מסמכים של אהרון: כתובה, דרכון פרסי, תעודת עלייה, תעודת התאזרחות או תעודת זהות ישנה?'},
+ {id:'a15',t:'יש תמונות מאיראן או מהשנים הראשונות בארץ?'},
+ {id:'a16',t:'אילו שפות דיבר אהרון? אילו מנהגים או מאכלים מאיספהן נשמרו בבית?'}
+]},
+{id:'rachel',group:'mom',title:'רחל ומשפחתה',intro:'לפי המסורת, המשפחה של רחל היא משפחה ספרדית שהגיעה דרך יוון אחרי גירוש ספרד וחיה בארץ דורות רבים. שם הנעורים של רחל הוא המפתח לענף הזה.',qs:[
+ {id:'r01',top:1,t:'מה שם הנעורים של רחל?'},
+ {id:'r02',top:1,t:'מה שמות ההורים של רחל? ומה שם הנעורים של אמא שלה?'},
+ {id:'r03',t:'מתי ואיפה נולדה רחל, ומתי נפטרה? איפה היא קבורה, ומה כתוב על המצבה?'},
+ {id:'r04',top:1,t:'באיזו עיר חיה המשפחה של רחל, ובאיזו שכונה?',h:'למשל ירושלים, צפת, טבריה, חברון או יפו.'},
+ {id:'r05',t:'כמה דורות אחורה ידועים בשמות? מה שמות הסבים והסבתות של רחל?'},
+ {id:'r06',t:'מה שמות האחים והאחיות של רחל, ואיפה הצאצאים שלהם היום?'},
+ {id:'r07',top:1,t:'מי סיפר את הסיפור על ספרד ויוון, ומה בדיוק נאמר?'},
+ {id:'r08',t:'מאיזו עיר ביוון באה המשפחה? ומאיזו עיר בספרד, אם ידוע?',h:'למשל סלוניקי.'},
+ {id:'r09',t:'מתי הגיעה המשפחה לארץ, לפי המסורת?'},
+ {id:'r10',t:'דיברו בבית לדינו? אילו שירים, ברכות או פתגמים נשמרו?'},
+ {id:'r11',t:'היו במשפחה רבנים, דיינים או אנשי ציבור ידועים?'},
+ {id:'r12',t:'קיים אילן יוחסין, כתב יוחסין או ספר משפחה?'},
+ {id:'r13',t:'לאיזה בית כנסת השתייכה המשפחה?'},
+ {id:'r14',t:'נשארו תעודות לידה מהתקופה העות׳מאנית או מתקופת המנדט, כתובות ישנות או תמונות?'},
+ {id:'r15',t:'איפה קבורים ההורים והסבים של רחל?',h:'למשל בהר הזיתים.'}
+]},
+{id:'you',group:'both',title:'אתם',intro:'כמה פרטים עליכם, כדי להשלים את הדור שלכם בעץ.',qs:[
+ {id:'y01',t:'מה תאריכי הלידה ומקומות הלידה שלכם?',h:'הפרטים יירשמו בטבלת המחקר בלבד, ולא בעץ שמשתפים.'},
+ {id:'y02',t:'מתי ואיפה נישאתם?'},
+ {id:'y03',t:'אמא: מה שמות האחים והאחיות שלך, ומה סדר הלידה? על שם מי נקראת?'},
+ {id:'y04',t:'באילו שנים גרתם בארצות הברית, ואיפה?'}
+]},
+{id:'docs',group:'both',kind:'doc',title:'מסמכים ותמונות בבית',intro:'מה מכל אלה נמצא בבית? מסמנים, ואפשר להוסיף איפה זה שמור.',qs:[
+ {id:'d01',t:'כתובות ותעודות נישואין של שני זוגות הסבים'},
+ {id:'d02',t:'תעודות זהות ישנות, דרכונים ותעודות עלייה'},
+ {id:'d03',t:'תעודות התאזרחות מתקופת המנדט'},
+ {id:'d04',t:'אלבומים ותמונות ישנות, כולל מה שכתוב על הגב'},
+ {id:'d05',t:'מכתבים, גלויות והזמנות לחתונות ולבר מצוות'},
+ {id:'d06',t:'הספר של דוד קורן מ־1983 והספר ״יאיר״'},
+ {id:'d07',t:'סידורים, חומשים או ספרים עם הקדשות ורישומי לידות'},
+ {id:'d08',t:'מודעות אבל, הספדים ותצלומי מצבות'}
+]},
+{id:'people',group:'both',title:'עם מי עוד לדבר',intro:'מי עוד יכול לעזור, ואיפה נמצא החומר.',qs:[
+ {id:'w01',t:'מי במשפחה יודע הכי הרבה על כל אחד מארבעת הענפים?'},
+ {id:'w02',t:'מי מחזיק את האלבומים ואת המסמכים הישנים?'},
+ {id:'w03',t:'האם מישהו מהמשפחה כבר בנה עץ משפחה, על נייר או באתר כמו Geni או MyHeritage?'},
+ {id:'w04',t:'האם מישהו במשפחה עשה בדיקת DNA גנאלוגית?'},
+ {id:'w05',t:'עם אילו קרובים רחוקים יש עדיין קשר, בארץ ובחוץ לארץ?'},
+ {id:'w06',t:'איזה סיפור משפחתי תמיד רציתם לבדוק אם הוא נכון?'}
+]}
+];
+var DOC_LABEL={have:'יש בבית',look:'צריך לחפש',none:'אין'};
+var QMAP={},TOTAL=0;
+CH.forEach(function(c){c.qs.forEach(function(q){q.kind=c.kind||'text';q.chTitle=c.title;QMAP[q.id]=q;TOTAL++;});});
+var TOP={id:'top',group:'top',title:'הכי חשוב',intro:'אם יש זמן רק לכמה שאלות, אלה השאלות שיקדמו את המחקר הכי הרבה.',qs:[]};
+CH.forEach(function(c){c.qs.forEach(function(q){if(q.top)TOP.qs.push(q);});});
+var ALL=[TOP].concat(CH),CHMAP={};
+ALL.forEach(function(c){CHMAP[c.id]=c;});
+
+/* ---------- state ---------- */
+var KEY='roots-qa-v1';
+var state={answers:{},view:'home',ch:null,i:0,scale:0};
+var localFail=false,db=null,definitive=false,cloud='local',remoteT={},synced={},queued={},chain=Promise.resolve(),writing=0;
+function $(id){return document.getElementById(id);}
+function get(id){return state.answers[id]||{a:'',s:'',u:false,t:0};}
+function isDone(id){var a=get(id);return !!(a.a&&a.a.trim())||!!a.s;}
+function countDone(c){var n=0;c.qs.forEach(function(q){if(isDone(q.id))n++;});return n;}
+
+function loadLocal(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.answers&&typeof o.answers==='object')state.answers=o.answers;if(typeof o.scale==='number')state.scale=o.scale;}}catch(e){localFail=true;}}
+var lsTimer=null;
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({answers:state.answers,scale:state.scale}));localFail=false;}catch(e){localFail=true;}paintStatus();}
+function saveLocal(){clearTimeout(lsTimer);lsTimer=setTimeout(writeLocal,250);}
+
+/* ---------- shared store (works only for a signed-in person who may write) ---------- */
+function body(id){var a=get(id);return {q:QMAP[id].t,chapter:QMAP[id].chTitle,answer:a.a||'',status:a.s||'',unsure:!!a.u,t:a.t||0};}
+function push(id){
+  if(!db||!definitive||cloud==='readonly'||queued[id])return;
+  queued[id]=true;writing++;paintStatus();
+  chain=chain.then(function(){
+    queued[id]=false;
+    var a=state.answers[id];
+    if(!a||synced[id]===a.t){writing--;paintStatus();return;}
+    var t=a.t;
+    return db.doc('answers/'+id).set(body(id)).then(function(){synced[id]=t;remoteT[id]=t;if(cloud!=='readonly')cloud='ok';},function(e){
+      if(e&&e.code==='invalid_argument')cloud='readonly';else cloud='offline';
+    }).then(function(){writing--;paintStatus();});
+  });
+}
+function onSnap(snap){
+  var changed=false,editing=(state.view==='ask'&&document.activeElement===$('answer'))?currentQ():null;
+  snap.docs.forEach(function(d){
+    var r=d.data();if(!r||!QMAP[d.id])return;
+    var rt=+r.t||0,loc=state.answers[d.id];remoteT[d.id]=rt;
+    if(!loc||rt>(loc.t||0)){
+      if(editing&&editing.id===d.id)return;
+      state.answers[d.id]={a:String(r.answer==null?'':r.answer),s:String(r.status==null?'':r.status),u:!!r.unsure,t:rt};
+      synced[d.id]=rt;changed=true;
+    }
+  });
+  if(!snap.metadata.fromCache){
+    definitive=true;clearTimeout(loadTimer);if(cloud!=='readonly')cloud='ok';
+    Object.keys(state.answers).forEach(function(id){
+      var loc=state.answers[id];if(!QMAP[id])return;
+      if((loc.t||0)>(remoteT[id]||0)&&(isDone(id)||remoteT[id]!==undefined))push(id);
+    });
+  }
+  if(changed){saveLocal();refresh();}
+  paintStatus();
+}
+var loadTimer=null;
+function initCloud(){
+  if(!window.claude||typeof window.claude.use!=='function')return;
+  var p;try{p=window.claude.use('db');}catch(e){return;}
+  Promise.resolve(p).then(function(ns){
+    if(!ns)return;
+    db=ns;cloud='loading';paintStatus();
+    loadTimer=setTimeout(function(){if(!definitive){cloud='offline';paintStatus();}},10000);
+    try{
+      db.collection('answers').onSnapshot(onSnap,function(){clearTimeout(loadTimer);db=null;cloud='local';paintStatus();});
+    }catch(e){clearTimeout(loadTimer);db=null;cloud='local';paintStatus();}
+  },function(){});
+}
+
+/* ---------- painting ---------- */
+function paintStatus(){
+  var el=$('saveState'),note=$('saveNote'),txt='נשמר במכשיר הזה',ok=false;
+  if(cloud==='ok'){txt=writing>0?'שומר…':'נשמר';ok=true;}
+  else if(cloud==='loading'){txt='טוען תשובות שמורות…';}
+  else if(cloud==='offline'){txt='נשמר במכשיר הזה, אין חיבור כרגע';}
+  if(localFail&&cloud!=='ok'){txt='השמירה לא זמינה כאן';}
+  el.textContent=txt;el.className='save'+(ok?' ok':'');
+  if(cloud==='ok')note.textContent='התשובות נשמרות גם בחשבון, כך שאפשר להמשיך ממכשיר אחר.';
+  else if(localFail)note.textContent='במכשיר הזה אי אפשר לשמור. כדאי להעתיק את התשובות מהסיכום לפני שסוגרים את הדף.';
+  else note.textContent='התשובות נשמרות במכשיר הזה. בסוף אפשר להעתיק את כולן מהסיכום ולשלוח.';
+}
+function applyScale(){document.documentElement.style.fontSize=(18+state.scale*2)+'px';}
+
+var chapBuilt=false;
+function buildHome(){
+  var box=$('chapters'),last='';
+  ALL.forEach(function(c){
+    if(c.group!=='top'&&c.group!==last){var h=document.createElement('h2');h.className='group';h.textContent=GROUPS[c.group];box.appendChild(h);last=c.group;}
+    var b=document.createElement('button');b.type='button';b.className='chap'+(c.id==='top'?' first':'');b.id='chap-'+c.id;b.dataset.ch=c.id;
+    var name=document.createElement('b');name.textContent=c.title;
+    var count=document.createElement('span');count.className='count';
+    b.appendChild(name);b.appendChild(count);
+    if(c.id==='top'){var sub=document.createElement('span');sub.className='sub';sub.textContent='מומלץ להתחיל כאן';b.appendChild(sub);}
+    var bar=document.createElement('span');bar.className='bar';bar.appendChild(document.createElement('i'));b.appendChild(bar);
+    box.appendChild(b);
+  });
+  chapBuilt=true;
+}
+function paintHome(){
+  if(!chapBuilt)buildHome();
+  var done=0;CH.forEach(function(c){done+=countDone(c);});
+  $('totalText').textContent='נענו '+done+' מתוך '+TOTAL+' שאלות';
+  $('totalBar').style.width=(TOTAL?Math.round(done/TOTAL*100):0)+'%';
+  ALL.forEach(function(c){
+    var b=$('chap-'+c.id),n=countDone(c),m=c.qs.length;
+    b.querySelector('.count').textContent=(n===m?'הושלם, ':'')+n+' מתוך '+m;
+    b.querySelector('.bar i').style.width=Math.round(n/m*100)+'%';
+    b.classList.toggle('full',n===m);
+  });
+}
+function currentQ(){var c=CHMAP[state.ch];return c?c.qs[state.i]:null;}
+function setPressed(el,on){el.setAttribute('aria-pressed',on?'true':'false');}
+function paintFlags(){
+  var q=currentQ();if(!q)return;var a=get(q.id);
+  setPressed($('flagUnknown'),a.s==='unknown');setPressed($('flagUnsure'),!!a.u);
+  ['docHave','docLook','docNone'].forEach(function(id){var b=$(id);setPressed(b,a.s===b.dataset.s);});
+}
+function paintPips(){
+  var c=CHMAP[state.ch],box=$('pips');if(!c)return;
+  if(box.childElementCount!==c.qs.length){box.textContent='';c.qs.forEach(function(){box.appendChild(document.createElement('i'));});}
+  c.qs.forEach(function(q,k){var a=get(q.id),cls='';if(a.s==='unknown'&&!(a.a&&a.a.trim()))cls='unknown';else if(isDone(q.id))cls='done';if(k===state.i)cls+=' now';box.children[k].className=cls.trim();});
+}
+function paintQuestion(keepText){
+  var c=CHMAP[state.ch],q=currentQ();if(!c||!q)return;
+  var isDoc=q.kind==='doc',n=c.qs.length;
+  $('where').textContent=c.title;
+  $('chIntro').textContent=c.intro||'';$('chIntro').hidden=state.i!==0||!c.intro;
+  $('qnum').textContent=(isDoc?'פריט ':'שאלה ')+(state.i+1)+' מתוך '+n;
+  $('qtext').textContent=q.t;
+  $('qhint').textContent=q.h||'';$('qhint').hidden=!q.h;
+  $('docChoices').hidden=!isDoc;$('flags').hidden=isDoc;
+  $('answerLabel').textContent=isDoc?'איפה זה שמור, או הערה':'התשובה';
+  if(!keepText)$('answer').value=get(q.id).a||'';
+  $('prev').disabled=state.i===0;$('prev').style.visibility=state.i===0?'hidden':'visible';
+  $('next').textContent=state.i===n-1?'סיום הפרק':'הבאה';
+  paintFlags();paintPips();
+}
+function show(view){
+  state.view=view;
+  document.body.classList.toggle('asking',view==='ask');
+  $('home').hidden=view!=='home';$('ask').hidden=view!=='ask';$('summary').hidden=view!=='summary';
+  if(view==='home')paintHome();
+  if(view==='summary')paintSummary();
+  window.scrollTo(0,0);
+}
+function openChapter(id,idx){
+  var c=CHMAP[id];if(!c)return show('home');
+  state.ch=id;
+  if(typeof idx==='number'&&idx>=0&&idx<c.qs.length)state.i=idx;
+  else{state.i=0;for(var k=0;k<c.qs.length;k++){if(!isDone(c.qs[k].id)){state.i=k;break;}}}
+  $('pips').textContent='';
+  show('ask');paintQuestion();
+}
+function refresh(){
+  if(state.view==='home')paintHome();
+  else if(state.view==='ask'){var editing=document.activeElement===$('answer');paintQuestion(editing);}
+  else paintSummary();
+}
+
+/* ---------- editing ---------- */
+var pushTimer=null;
+function touch(id,patch,now){
+  var a=Object.assign({},get(id),patch);a.t=Date.now();state.answers[id]=a;
+  saveLocal();
+  clearTimeout(pushTimer);
+  if(now)push(id);else pushTimer=setTimeout(function(){push(id);},1000);
+}
+function flush(){var q=currentQ();clearTimeout(pushTimer);clearTimeout(lsTimer);writeLocal();if(q&&state.answers[q.id])push(q.id);}
+
+function buildText(){
+  var out=['שאלון שורשי המשפחה: תשובות',''],open=0;
+  CH.forEach(function(c){
+    var rows=[];
+    c.qs.forEach(function(q){
+      if(!isDone(q.id)){open++;return;}
+      var a=get(q.id),ans=(a.a||'').trim(),tag='';
+      if(q.kind==='doc'&&a.s)tag=DOC_LABEL[a.s]||'';
+      else if(a.s==='unknown')tag='לא יודעים';
+      if(a.u)tag=tag?tag+', לא בטוחים':'לא בטוחים';
+      rows.push('ש: '+q.t);
+      rows.push('ת: '+(ans||tag)+(ans&&tag?' ('+tag+')':''));
+      rows.push('');
+    });
+    if(rows.length){out.push('== '+GROUPS[c.group]+': '+c.title+' ==');out=out.concat(rows);}
+  });
+  out.push('נשארו '+open+' שאלות בלי תשובה.');
+  return out.join('\n');
+}
+function paintSummary(){
+  var list=$('sumList'),done=0;list.textContent='';
+  CH.forEach(function(c){
+    var n=countDone(c);done+=n;if(!n)return;
+    var sec=document.createElement('section'),h=document.createElement('h3');h.textContent=GROUPS[c.group]+': '+c.title;sec.appendChild(h);
+    c.qs.forEach(function(q,k){
+      if(!isDone(q.id))return;
+      var a=get(q.id),row=document.createElement('div');row.className='qa';
+      var qq=document.createElement('span');qq.className='q';qq.textContent=q.t;row.appendChild(qq);
+      if(a.a&&a.a.trim()){var aa=document.createElement('span');aa.className='a';aa.textContent=a.a.trim();row.appendChild(aa);}
+      var tags=[];
+      if(q.kind==='doc'&&a.s)tags.push(DOC_LABEL[a.s]||'');else if(a.s==='unknown')tags.push('לא יודעים');
+      if(a.u)tags.push('לא בטוחים');
+      if(tags.length){var tg=document.createElement('span');tg.className='tag';tg.textContent=tags.join(', ');row.appendChild(tg);}
+      var ed=document.createElement('button');ed.type='button';ed.className='link';ed.textContent='עריכה';ed.dataset.ch=c.id;ed.dataset.i=k;row.appendChild(ed);
+      sec.appendChild(row);
+    });
+    list.appendChild(sec);
+  });
+  $('sumLead').textContent=done?('נענו '+done+' מתוך '+TOTAL+' שאלות. הכפתור מעתיק את כולן כטקסט, להדבקה בוואטסאפ או במייל.'):'עדיין אין תשובות. אחרי שעונים על שאלות, הן יופיעו כאן.';
+  $('copyAll').disabled=!done;
+  $('copyMsg').textContent='';$('exportText').hidden=true;
+}
+
+/* ---------- events ---------- */
+function wire(){
+  $('chapters').addEventListener('click',function(e){var b=e.target.closest('button[data-ch]');if(b)openChapter(b.dataset.ch);});
+  $('sumList').addEventListener('click',function(e){var b=e.target.closest('button[data-ch]');if(b)openChapter(b.dataset.ch,+b.dataset.i);});
+  $('toSummary').addEventListener('click',function(){show('summary');});
+  $('backHome').addEventListener('click',function(){flush();show('home');});
+  $('backHome2').addEventListener('click',function(){show('home');});
+  $('answer').addEventListener('input',function(){
+    var q=currentQ();if(!q)return;var v=$('answer').value,patch={a:v};
+    if(v.trim()&&get(q.id).s==='unknown')patch.s='';
+    touch(q.id,patch,false);paintFlags();paintPips();
+  });
+  $('answer').addEventListener('blur',function(){var q=currentQ();if(q&&state.answers[q.id]){clearTimeout(pushTimer);push(q.id);}});
+  $('flagUnknown').addEventListener('click',function(){var q=currentQ();if(!q)return;var on=get(q.id).s!=='unknown';touch(q.id,{s:on?'unknown':'',u:on?false:get(q.id).u},true);paintFlags();paintPips();});
+  $('flagUnsure').addEventListener('click',function(){var q=currentQ();if(!q)return;touch(q.id,{u:!get(q.id).u},true);paintFlags();});
+  $('docChoices').addEventListener('click',function(e){var b=e.target.closest('button[data-s]'),q=currentQ();if(!b||!q)return;touch(q.id,{s:get(q.id).s===b.dataset.s?'':b.dataset.s},true);paintFlags();paintPips();});
+  $('prev').addEventListener('click',function(){if(state.i>0){flush();state.i--;paintQuestion();window.scrollTo(0,0);}});
+  $('next').addEventListener('click',function(){var c=CHMAP[state.ch];flush();if(state.i<c.qs.length-1){state.i++;paintQuestion();window.scrollTo(0,0);}else show('home');});
+  $('smaller').addEventListener('click',function(){state.scale=Math.max(-1,state.scale-1);applyScale();saveLocal();});
+  $('bigger').addEventListener('click',function(){state.scale=Math.min(4,state.scale+1);applyScale();saveLocal();});
+  $('copyAll').addEventListener('click',function(){
+    var text=buildText();
+    function ok(){$('copyMsg').textContent='הועתק. עכשיו אפשר להדביק בוואטסאפ או במייל.';}
+    function fail(){var ta=$('exportText');ta.hidden=false;ta.value=text;ta.focus();ta.select();$('copyMsg').textContent='ההעתקה האוטומטית לא עבדה כאן. הטקסט מסומן למטה: לחיצה ארוכה עליו, ואז ״העתקה״.';}
+    try{navigator.clipboard.writeText(text).then(ok,fail);}catch(e){fail();}
+  });
+  window.addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
+}
+
+/* ---------- boot (keeps place and answers across a republish) ---------- */
+function start(d){
+  loadLocal();
+  if(d&&d.answers&&typeof d.answers==='object'){Object.keys(d.answers).forEach(function(id){var x=d.answers[id],loc=state.answers[id];if(QMAP[id]&&x&&(!loc||(x.t||0)>(loc.t||0)))state.answers[id]=x;});}
+  applyScale();wire();paintStatus();
+  if(d&&d.view==='ask'&&CHMAP[d.ch])openChapter(d.ch,d.i|0);
+  else if(d&&d.view==='summary')show('summary');
+  else show('home');
+  initCloud();
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&typeof hot.snapshot==='function')hot.snapshot(function(){return {view:state.view,ch:state.ch,i:state.i,answers:state.answers};});
+if(hot&&typeof hot.ready==='function')hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
