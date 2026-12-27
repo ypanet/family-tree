@@ -374,15 +374,43 @@ function initCloud(){
   },function(){});
 }
 
+/* ---------- automatic collection to the family's sheet (external page only) ---------- */
+var SHEET_URL='https://script.google.com/macros/s/AKfycbxXNX3-hzgv7fhDIAf6VPRQklLXpA6QVKY5_vX80DjcsB1LQyzV_YX5oTsyQRe7hLyB/exec';
+var sheetOn=!!SHEET_URL&&!(window.claude&&typeof window.claude.use==='function');
+var SENT_KEY='roots-qa-sent',DEV_KEY='roots-qa-device',sentT={},device='',sheetTimers={},sheetChain=Promise.resolve(),sheetBusy=0,sheetFail=false;
+function loadSheetState(){
+  try{var raw=localStorage.getItem(SENT_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object')sentT=o;}
+    device=localStorage.getItem(DEV_KEY)||'';
+    if(!device){device='מכשיר-'+Math.random().toString(36).slice(2,6);localStorage.setItem(DEV_KEY,device);}
+  }catch(e){if(!device)device='מכשיר-'+Math.random().toString(36).slice(2,6);}
+}
+function sheetSend(id){
+  if(!sheetOn||!QMAP[id])return;
+  clearTimeout(sheetTimers[id]);
+  sheetBusy++;paintStatus();
+  sheetChain=sheetChain.then(function(){
+    var a=state.answers[id];
+    if(!a||sentT[id]===a.t){sheetBusy--;paintStatus();return;}
+    var t=a.t,b=body(id);b.id=id;b.device=device;
+    return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(){
+      sentT[id]=t;sheetFail=false;try{localStorage.setItem(SENT_KEY,JSON.stringify(sentT));}catch(e){}
+    },function(){sheetFail=true;}).then(function(){sheetBusy--;paintStatus();});
+  });
+}
+function sheetLater(id,now){if(!sheetOn)return;clearTimeout(sheetTimers[id]);if(now)sheetSend(id);else sheetTimers[id]=setTimeout(function(){sheetSend(id);},1500);}
+function sheetCatchUp(){if(!sheetOn)return;Object.keys(state.answers).forEach(function(id){var a=state.answers[id];if(QMAP[id]&&a&&a.t&&sentT[id]!==a.t&&(isDone(id)||sentT[id]!==undefined))sheetSend(id);});}
+
 /* ---------- painting ---------- */
 function paintStatus(){
   var el=$('saveState'),note=$('saveNote'),txt='נשמר במכשיר הזה',ok=false;
   if(cloud==='ok'){txt=writing>0?'שומר…':'נשמר';ok=true;}
   else if(cloud==='loading'){txt='טוען תשובות שמורות…';}
   else if(cloud==='offline'){txt='נשמר במכשיר הזה, אין חיבור כרגע';}
-  if(localFail&&cloud!=='ok'){txt='השמירה לא זמינה כאן';}
+  if(sheetOn){txt=sheetBusy>0?'שולח…':(sheetFail?'נשמר במכשיר, ממתין לחיבור':'נשמר');ok=!sheetFail&&sheetBusy===0;}
+  if(localFail&&cloud!=='ok'&&!sheetOn){txt='השמירה לא זמינה כאן';}
   el.textContent=txt;el.className='save'+(ok?' ok':'');
-  if(cloud==='ok')note.textContent='התשובות נשמרות גם בחשבון, כך שאפשר להמשיך ממכשיר אחר.';
+  if(sheetOn)note.textContent=sheetFail?'אין כרגע חיבור. התשובות שמורות במכשיר הזה ויישלחו לבד כשהחיבור יחזור.':'התשובות נשמרות במכשיר הזה ונשלחות אוטומטית לגיליון של המשפחה.';
+  else if(cloud==='ok')note.textContent='התשובות נשמרות גם בחשבון, כך שאפשר להמשיך ממכשיר אחר.';
   else if(localFail)note.textContent='במכשיר הזה אי אפשר לשמור. כדאי להעתיק את התשובות מהסיכום לפני שסוגרים את הדף.';
   else note.textContent='התשובות נשמרות במכשיר הזה. בסוף אפשר להעתיק את כולן מהסיכום ולשלוח.';
 }
@@ -486,8 +514,9 @@ function touch(id,patch,now){
   saveLocal();showTick();
   clearTimeout(pushTimer);
   if(now)push(id);else pushTimer=setTimeout(function(){push(id);},1000);
+  sheetLater(id,now);
 }
-function flush(){var q=currentQ();clearTimeout(pushTimer);clearTimeout(lsTimer);writeLocal();if(q&&state.answers[q.id])push(q.id);}
+function flush(){var q=currentQ();clearTimeout(pushTimer);clearTimeout(lsTimer);writeLocal();if(q&&state.answers[q.id]){push(q.id);sheetSend(q.id);}}
 
 function buildText(){
   var out=['שאלון שורשי המשפחה: תשובות',''],open=0;
@@ -562,6 +591,7 @@ function wire(){
     try{navigator.clipboard.writeText(text).then(ok,fail);}catch(e){fail();}
   });
   window.addEventListener('pagehide',flush);
+  window.addEventListener('online',sheetCatchUp);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
 }
 
@@ -569,11 +599,11 @@ function wire(){
 function start(d){
   loadLocal();
   if(d&&d.answers&&typeof d.answers==='object'){Object.keys(d.answers).forEach(function(id){var x=d.answers[id],loc=state.answers[id];if(QMAP[id]&&x&&(!loc||(x.t||0)>(loc.t||0)))state.answers[id]=x;});}
-  applyScale();wire();paintStatus();
+  loadSheetState();applyScale();wire();paintStatus();
   if(d&&d.view==='ask'&&CHMAP[d.ch])openChapter(d.ch,d.i|0);
   else if(d&&d.view==='summary')show('summary');
   else show('home');
-  initCloud();
+  initCloud();sheetCatchUp();
 }
 var hot=window.claude&&window.claude.hot;
 if(hot&&typeof hot.snapshot==='function')hot.snapshot(function(){return {view:state.view,ch:state.ch,i:state.i,answers:state.answers};});
